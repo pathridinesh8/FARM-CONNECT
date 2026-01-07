@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmConnect</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f6f6f6; }
+    header { background: #3a7f3a; color: #fff; padding: 1rem; text-align: center; }
+    .container { max-width: 1000px; margin: auto; padding: 1rem; }
+    .search-bar { margin: 1rem 0; }
+    .articles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .card { background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 0 6px rgba(0,0,0,0.1); }
+    .card img { width: 100%; border-radius: 6px; }
+    .btn { background: #3a7f3a; color: #fff; padding: 0.4rem 0.8rem; border: none; cursor: pointer; border-radius: 5px; }
+    #favorites { margin-top: 2rem; }
+    @media(max-width:600px){ header{ font-size: 1.2rem;} 
+	}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FarmConnect</h1>
+    <p>Urban & Small-Scale Farming Knowledge Hub</p>
+  </header>
+
+  <div class="container">
+    <div class="search-bar">
+      <input id="searchInput" type="text" placeholder="Search plants or topics..." style="width:70%; padding:0.5rem;">
+      <select id="categoryFilter" style="padding:0.5rem;">
+        <option value="all">All Categories</option>
+        <option value="gardening">Home Gardening</option>
+        <option value="Farm">Farming</option>
+        <option value="soil">Soil Care</option>
+      </select>
+    </div>
+
+    <div class="articles" id="articleList"></div>
+
+    <h2>Your Favorites</h2>
+    <div class="articles" id="favorites"></div>
+  </div>
+
+  <script>
+    const articles = [
+      { id:1, title:"Growing Herbs Indoors", category:"gardening", img:"https://via.placeholder.com/300", desc:"Tips for small‑space herb gardening." },
+      { id:2, title:"Beginner Composting", category:"compost", img:"https://via.placeholder.com/300", desc:"Simple household composting guide." },
+      { id:3, title:"Soil pH Basics", category:"soil", img:"https://via.placeholder.com/300", desc:"Understanding soil properties." }
+    ];
+
+    const favorites = JSON.parse(localStorage.getItem("fc_favorites") || "[]");
+
+    function renderArticles() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const filter = document.getElementById('categoryFilter').value;
+
+      const filtered = articles.filter(a =>
+        (filter === 'all' || a.category === filter) && a.title.toLowerCase().includes(search)
+      );
+
+      const list = document.getElementById('articleList');
+      list.innerHTML = filtered.map(a => cardHTML(a, false)).join("");
+    }
+
+    function renderFavorites() {
+      const favList = document.getElementById('favorites');
+      const favData = articles.filter(a => favorites.includes(a.id));
+      favList.innerHTML = favData.map(a => cardHTML(a, true)).join("");
+    }
+
+    function toggleFavorite(id) {
+      const index = favorites.indexOf(id);
+      if(index >= 0) favorites.splice(index, 1);
+      else favorites.push(id);
+      localStorage.setItem("fc_favorites", JSON.stringify(favorites));
+      renderArticles();
+      renderFavorites();
+    }
+
+    function cardHTML(article, isFav) {
+      return `
+        <div class="card">
+          <img src="${article.img}" alt="image" />
+          <h3>${article.title}</h3>
+          <p>${article.desc}</p>
+          <button class="btn" onclick="toggleFavorite(${article.id})">
+            ${isFav ? "Remove" : "Favorite"}
+          </button>
+        </div>
+      `;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderArticles);
+    document.getElementById('categoryFilter').addEventListener('change', renderArticles);
+
+    renderArticles();
+    renderFavorites();
+  </script>
+  <footer>
+  
+  
+  <p text align = "center"> 2025 copy; Dinesh All rights reserved </p>
+</body>
+</html>
